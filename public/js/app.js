@@ -1,47 +1,38 @@
 // App bootstrap and hash router.
-// Milestone 1: shell + placeholder views. Real views arrive in milestone 2+.
 
 import { openDB, readAll } from './db.js';
-import { todayInZone, monthOf } from './dates.js';
+import { todayInZone } from './dates.js';
 import { overdueList } from './status.js';
+import { renderMonth } from './views/month.js';
+import { renderOverdue } from './views/overdue.js';
+import { renderSubscriptions, renderSubscriptionDetail } from './views/subscription.js';
+import { renderEdit } from './views/edit.js';
+import { renderSettings } from './views/settings.js';
+import { esc, view } from './views/ui.js';
 
-const view = document.getElementById('view');
-const titleEl = document.getElementById('title');
-
+// Each route: pattern on the hash path (query string removed), tab to highlight, renderer.
 const routes = [
-  { re: /^#\/month(?:\/(\d{4}-\d{2}))?$/, tab: 'month', render: renderPlaceholder('Month') },
-  { re: /^#\/overdue$/, tab: 'overdue', render: renderPlaceholder('Overdue') },
-  { re: /^#\/subs$/, tab: 'subs', render: renderPlaceholder('Letters') },
-  { re: /^#\/settings$/, tab: 'settings', render: renderSettingsStub },
+  { re: /^#\/month(?:\/(\d{4}-\d{2}))?$/, tab: 'month', render: (m) => renderMonth(m) },
+  { re: /^#\/overdue$/, tab: 'overdue', render: () => renderOverdue() },
+  { re: /^#\/subs$/, tab: 'subs', render: () => renderSubscriptions() },
+  { re: /^#\/subs\/new$/, tab: 'subs', render: () => renderEdit(null) },
+  { re: /^#\/sub\/([\w-]+)\/edit$/, tab: 'subs', render: (id) => renderEdit(id) },
+  { re: /^#\/sub\/([\w-]+)$/, tab: 'subs', render: (id, q) => renderSubscriptionDetail(id, q) },
+  { re: /^#\/settings$/, tab: 'settings', render: () => renderSettings() },
 ];
 
-function renderPlaceholder(name) {
-  return () => {
-    titleEl.textContent = name;
-    view.innerHTML = `<div class="card"><p>${name} view comes in milestone 2.</p>
-      <p class="muted">Today (Europe/Vienna): ${todayInZone()} · current month ${monthOf(todayInZone())}</p></div>`;
-  };
-}
-
-async function renderSettingsStub() {
-  titleEl.textContent = 'Settings';
-  const { subscriptions, editions, photos } = await readAll();
-  view.innerHTML = `<div class="card"><h2>Database</h2>
-    <p>IndexedDB is open.</p>
-    <p class="muted">${subscriptions.length} subscriptions · ${editions.length} editions · ${photos.length} photos</p></div>`;
-}
-
-async function updateOverdueBadge() {
+export async function updateOverdueBadge() {
   const { subscriptions, editions } = await readAll();
   const n = overdueList(subscriptions, editions, todayInZone()).length;
   const badge = document.getElementById('overdue-badge');
   badge.hidden = n === 0;
-  badge.textContent = String(n);
+  badge.textContent = n > 99 ? '99+' : String(n);
+  badge.setAttribute('aria-label', `${n} overdue`);
 }
 
 async function route() {
-  const hash = location.hash || '#/month';
-  const match = routes.find((r) => r.re.test(hash));
+  const [path, query = ''] = (location.hash || '#/month').split('?');
+  const match = routes.find((r) => r.re.test(path));
   if (!match) {
     location.replace('#/month');
     return;
@@ -51,10 +42,11 @@ async function route() {
     else a.removeAttribute('aria-current');
   }
   try {
-    await match.render(...match.re.exec(hash).slice(1));
+    await match.render(...match.re.exec(path).slice(1), new URLSearchParams(query));
+    window.scrollTo(0, 0);
   } catch (err) {
     console.error(err);
-    view.innerHTML = `<div class="card"><p>Something went wrong.</p><pre class="muted">${String(err?.message ?? err)}</pre></div>`;
+    view().innerHTML = `<div class="card"><p>Something went wrong.</p><pre class="muted">${esc(err?.message ?? err)}</pre></div>`;
   }
   updateOverdueBadge().catch(console.error);
 }
@@ -63,10 +55,18 @@ async function start() {
   try {
     await openDB();
   } catch (err) {
-    view.innerHTML = `<div class="card"><p>Could not open local storage (IndexedDB).</p><pre class="muted">${String(err?.message ?? err)}</pre></div>`;
+    view().innerHTML = `<div class="card"><p>Could not open local storage (IndexedDB).</p><pre class="muted">${esc(err?.message ?? err)}</pre></div>`;
     return;
   }
   window.addEventListener('hashchange', route);
+  // When the app returns to the foreground on a new day, recompute (but never while a form is open).
+  let lastDay = todayInZone();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || todayInZone() === lastDay) return;
+    lastDay = todayInZone();
+    if (!document.querySelector('form.form')) route();
+    else updateOverdueBadge().catch(console.error);
+  });
   route();
 }
 

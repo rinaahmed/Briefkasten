@@ -16,7 +16,7 @@ import {
 
 const sub = (over = {}) => ({
   id: 's1',
-  name: 'The Paris Letter',
+  name: 'Sample Letter A',
   country: 'US',
   startMonth: '2026-01',
   endMonth: null,
@@ -128,13 +128,6 @@ test('edition overrides computed status', () => {
     computeStatus(s, '2026-12', ed({ issueMonth: '2026-12', status: 'skipped', receivedDate: null }), '2026-12-01').status,
     STATUS.SKIPPED,
   );
-});
-
-test('edition with no status (note only) does not override', () => {
-  const s = sub();
-  const r = computeStatus(s, '2026-09', ed({ status: null, receivedDate: null, note: 'asked sender' }), '2026-12-15');
-  assert.equal(r.status, STATUS.OVERDUE);
-  assert.equal(r.edition.note, 'asked sender');
 });
 
 test('editing transitWeeks retroactively changes computed results, but not stored editions', () => {

@@ -31,7 +31,7 @@ export function newEdition(fields = {}) {
     id: uuid(),
     subscriptionId: '',
     issueMonth: '',
-    status: null,
+    status: 'received',
     receivedDate: null,
     note: '',
     photoIds: [],
@@ -66,7 +66,7 @@ export function validateEdition(e) {
   if (!e.id) errors.push('Missing id.');
   if (!e.subscriptionId) errors.push('Missing subscription.');
   if (!isValidMonth(e.issueMonth)) errors.push('Issue month must be YYYY-MM.');
-  if (e.status != null && !STORED_STATUSES.includes(e.status)) errors.push(`Unknown status: ${e.status}`);
+  if (!STORED_STATUSES.includes(e.status)) errors.push(`Unknown status: ${e.status}`);
   if (e.status === 'received') {
     if (!isValidDate(e.receivedDate)) errors.push('Received date must be YYYY-MM-DD.');
   } else if (e.receivedDate != null) {
@@ -76,7 +76,19 @@ export function validateEdition(e) {
   return errors;
 }
 
-/** An edition with no status, no note and no photos carries no information. */
-export function isEmptyEdition(e) {
-  return e.status == null && !String(e.note ?? '').trim() && (e.photoIds?.length ?? 0) === 0;
+/**
+ * Set the month's note (e.g. its theme/motif). Writing a note on a month that
+ * has no edition yet means the letter is here: it is marked received today.
+ * Existing editions keep their status and received date.
+ */
+export function applyNote(existing, { subscriptionId, issueMonth }, note, today) {
+  const text = String(note ?? '').trim();
+  if (existing) return { ...existing, note: text };
+  return newEdition({ subscriptionId, issueMonth, status: 'received', receivedDate: today, note: text });
+}
+
+/** Mark a month received / lost / skipped, keeping note and photos. */
+export function applyStatus(existing, { subscriptionId, issueMonth }, status, { receivedDate = null } = {}) {
+  const base = existing ?? newEdition({ subscriptionId, issueMonth });
+  return { ...base, status, receivedDate: status === 'received' ? receivedDate : null };
 }

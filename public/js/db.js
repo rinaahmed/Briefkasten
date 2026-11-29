@@ -1,6 +1,6 @@
 // IndexedDB layer. Promise-based, no dependencies.
 
-import { isEmptyEdition, validateEdition, validateSubscription } from './model.js';
+import { validateEdition, validateSubscription } from './model.js';
 
 export const DB_NAME = 'briefkasten';
 export const DB_VERSION = 1;
@@ -121,8 +121,7 @@ export const getEdition = (subscriptionId, issueMonth) =>
 /**
  * Insert or update the edition for (subscriptionId, issueMonth).
  * If one already exists for that pair, its id/createdAt are kept.
- * An edition that ends up empty (no status, note or photos) is deleted.
- * Resolves with the stored edition, or null if it was removed.
+ * Resolves with the stored edition.
  */
 export function saveEdition(edition) {
   return tx([EDS, PHOTOS], 'readwrite', async (s) => {
@@ -133,16 +132,12 @@ export function saveEdition(edition) {
     });
     if (rec.status !== 'received') rec.receivedDate = null;
     assertValid(validateEdition(rec));
-    if (isEmptyEdition(rec)) {
-      if (existing) s[EDS].delete(existing.id);
-      return null;
-    }
     await reqP(s[EDS].put(rec));
     return rec;
   });
 }
 
-/** Deletes an edition and its photos. */
+/** Deletes an edition with its note and photos ("clear status"). */
 export function deleteEdition(id) {
   return tx([EDS, PHOTOS], 'readwrite', async (s) => {
     const photoKeys = await reqP(s[PHOTOS].index('byEdition').getAllKeys(id));
@@ -169,7 +164,7 @@ export function addPhoto(photo) {
   });
 }
 
-/** Removes a photo and its id from the edition (deleting the edition if it becomes empty). */
+/** Removes a photo and its id from the edition. */
 export function removePhoto(photoId) {
   return tx([EDS, PHOTOS], 'readwrite', async (s) => {
     const p = await reqP(s[PHOTOS].get(photoId));
@@ -177,9 +172,7 @@ export function removePhoto(photoId) {
     s[PHOTOS].delete(photoId);
     const ed = await reqP(s[EDS].get(p.editionId));
     if (!ed) return;
-    const next = touch({ ...ed, photoIds: ed.photoIds.filter((x) => x !== photoId) });
-    if (isEmptyEdition(next)) s[EDS].delete(ed.id);
-    else s[EDS].put(next);
+    s[EDS].put(touch({ ...ed, photoIds: ed.photoIds.filter((x) => x !== photoId) }));
   });
 }
 

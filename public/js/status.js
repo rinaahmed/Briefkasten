@@ -64,8 +64,7 @@ export function indexEditions(editions) {
 
 /**
  * Status of one issue month of one subscription.
- * An edition with a stored status overrides the computed status. An edition
- * with status null (note/photos only) does not.
+ * A stored edition (received / lost / skipped) overrides the computed status.
  */
 export function computeStatus(sub, issueMonth, edition, today) {
   const mailDate = mailDateFor(sub, issueMonth);

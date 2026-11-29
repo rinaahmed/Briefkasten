@@ -13,6 +13,10 @@ The app computes which issues are still legitimately in transit and which are ov
 ```
 public/              ← everything that gets deployed (Cloudflare Pages output directory)
   index.html
+  manifest.webmanifest   PWA manifest (name, icons, standalone display)
+  sw.js                  service worker: network-first, falls back to cache offline
+  _headers               Cloudflare Pages headers (no-cache for sw.js / index.html)
+  icons/                 app icons (SVG sources + rendered PNGs)
   css/app.css
   js/
     app.js           bootstrap + hash router
@@ -55,6 +59,9 @@ Then open <http://localhost:8080>.
 
 Use `http://localhost`, not a `file://` URL: ES modules, IndexedDB and service workers need a proper origin.
 To try it on your phone over Wi-Fi, use `http://<your-computer-ip>:8080`. Service workers and installing only work on `localhost` or HTTPS, so the full PWA experience on a phone needs the deployed Cloudflare URL.
+
+### Adding files
+`public/sw.js` lists every file to precache for offline use (`PRECACHE`). When you add a new JS/CSS/image file, add it there too.
 
 ## Run tests
 
@@ -115,7 +122,8 @@ Click **Save and Deploy**. The first deploy takes under a minute. If `main` does
 1. Open `https://briefkasten.pages.dev` (or the name you chose).
 2. **iPhone (Safari):** Share button → **Add to Home Screen**.
    **Android (Chrome):** ⋮ menu → **Install app** / **Add to Home screen**.
-3. Open it once while online. After that it works offline. (The service worker arrives in milestone 4.)
+3. Open it once while online. After that it works offline.
+4. Updates: when you open the app while online it loads the newest version automatically. If you don't see a change, close the app fully and open it again.
 
 ### Day-to-day releases
 1. Work is pushed to a feature branch, and Cloudflare posts a preview URL. Find it under **Workers & Pages → briefkasten → Deployments**.

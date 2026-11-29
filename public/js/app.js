@@ -71,3 +71,10 @@ async function start() {
 }
 
 start();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+}
+
+// Ask the browser not to evict our data under storage pressure (best effort).
+navigator.storage?.persist?.().catch(() => {});

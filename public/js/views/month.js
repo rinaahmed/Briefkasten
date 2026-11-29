@@ -4,6 +4,15 @@ import { arrivalsInMonth, monthView } from '../status.js';
 import { openEditionSheet } from './sheet.js';
 import { countryFlag, emptyState, esc, setScreen, statusBadge, view } from './ui.js';
 
+/** Theme and photo count under a letter's name. */
+function extras(ed) {
+  if (!ed) return '';
+  const parts = [];
+  if (ed.note) parts.push(`“${esc(ed.note)}”`);
+  if (ed.photoIds?.length) parts.push(`📷 ${ed.photoIds.length}`);
+  return parts.length ? `<div class="row-note">${parts.join(' · ')}</div>` : '';
+}
+
 export async function renderMonth(monthParam, query) {
   const today = todayInZone();
   const current = monthOf(today);
@@ -44,7 +53,7 @@ export async function renderMonth(monthParam, query) {
                <div class="row-main">
                  <div class="row-title"><span aria-hidden="true">${countryFlag(r.subscription.country)}</span> ${esc(r.subscription.name)}</div>
                  <div class="row-sub">${esc(monthLabel(r.issueMonth))} issue</div>
-                 ${r.edition.note ? `<div class="row-note">“${esc(r.edition.note)}”</div>` : ''}
+                 ${extras(r.edition)}
                </div>
                <div class="row-side"><span class="status status-ok"><b>${esc(dateLabel(r.edition.receivedDate, { withYear: false }))}</b></span></div>
              </button></li>`,
@@ -59,7 +68,7 @@ export async function renderMonth(monthParam, query) {
             (r, i) => `<li><button type="button" class="row-card" data-i="${i}">
               <div class="row-main">
                 <div class="row-title"><span aria-hidden="true">${countryFlag(r.subscription.country)}</span> ${esc(r.subscription.name)}</div>
-                ${r.edition?.note ? `<div class="row-note">“${esc(r.edition.note)}”</div>` : ''}
+                ${extras(r.edition)}
               </div>
               <div class="row-side">${statusBadge(r)}</div>
             </button></li>`,

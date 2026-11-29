@@ -24,10 +24,27 @@ public/              ← everything that gets deployed (Cloudflare Pages output 
     status.js        pure status algorithm (upcoming / in transit / overdue)
     model.js         record factories + validation
     db.js            IndexedDB layer
+    backup-core.js   pure backup validation + merge logic
+    backup.js        export to / import from one JSON file (photos as base64)
+    photos.js        client-side photo resize (max 1600px, JPEG 0.8)
     views/           screens
 tests/               node --test unit tests (not deployed)
 package.json         only defines the test script; no dependencies
 ```
+
+## Using the app
+
+- **Month** (home): every subscription for the chosen month with its status. Switch between *By issue month* and *By arrival date*.
+- **Overdue**: everything past its expected arrival date, oldest first. The tab shows a count.
+- **Letters**: your subscriptions. Open one for its month grid, and tap any month to log it.
+- **Logging a month**: choose Received (with arrival date, default today), Lost or Skipped. Optionally add the *theme of the month* and photos.
+  Writing a theme or adding a photo to an unlogged month marks it received.
+- **Settings**: backup, storage usage, erase all data.
+
+### Backups
+Settings → **Export backup** creates one `.json` file with everything, photos included.
+On iPhone, choose **Save to Files** (e.g. iCloud Drive). Settings → **Import backup** shows what's in the file and lets you **merge** or **replace**.
+Backups contain your personal data: keep them out of this repository (they're gitignored).
 
 ## How the status works
 
@@ -71,7 +88,7 @@ Needs Node.js 20 or newer (uses the built-in test runner, nothing to install):
 npm test          # same as: node --test
 ```
 
-The tests cover the calendar maths and the status algorithm: month-end clamping, unknown mail day, leap years, year boundaries, end month, editions overriding the computed status, and retroactive transit-time changes.
+The tests cover the calendar maths, the status algorithm and backup merging: month-end clamping, unknown mail day, leap years, year boundaries, end month, editions overriding the computed status, and retroactive transit-time changes.
 
 ## Branches and releases
 

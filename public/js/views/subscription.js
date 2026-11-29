@@ -32,17 +32,17 @@ function monthGrid(sub, editions, today) {
       if (!inRange && !ed) return `<span class="cell off" aria-hidden="true"><span>${name}</span></span>`;
       const r = computeStatus(sub, m, ed, today);
       const c = CELL[r.status];
-      const title = `${monthLabel(m)}: ${c.label}${ed?.note ? ` – “${ed.note}”` : ''}`;
+      const title = `${monthLabel(m)}: ${c.label}${ed?.note ? ` – “${ed.note}”` : ''}${ed?.photoIds?.length ? `, ${ed.photoIds.length} photo(s)` : ''}`;
       return `<button type="button" class="cell st-${r.status}${inRange ? '' : ' outside'}${m === monthOf(today) ? ' now' : ''}"
         data-m="${m}" aria-label="${esc(title)}" title="${esc(title)}">
-        <span>${name}</span><span aria-hidden="true">${c.icon}</span>${ed?.note ? '<i class="dot" aria-hidden="true"></i>' : ''}
+        <span>${name}</span><span aria-hidden="true">${c.icon}</span>${ed?.note || ed?.photoIds?.length ? '<i class="dot" aria-hidden="true"></i>' : ''}
       </button>`;
     }).join('');
     html += `<h3 class="year">${y}</h3><div class="grid">${cells}</div>`;
   }
   const legend = Object.values(CELL).map((c) => `<span>${c.icon} ${c.label}</span>`).join('');
   return `<section class="months"><h2 class="section">Months · tap to log</h2>${html}
-    <p class="legend">${legend}<span><i class="dot" aria-hidden="true"></i> has theme</span></p></section>`;
+    <p class="legend">${legend}<span><i class="dot" aria-hidden="true"></i> theme or photos</span></p></section>`;
 }
 
 // ---------- List ("Letters" tab) ----------

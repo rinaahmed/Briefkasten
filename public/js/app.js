@@ -12,7 +12,7 @@ import { esc, view } from './views/ui.js';
 
 // Each route: pattern on the hash path (query string removed), tab to highlight, renderer.
 const routes = [
-  { re: /^#\/month(?:\/(\d{4}-\d{2}))?$/, tab: 'month', render: (m) => renderMonth(m) },
+  { re: /^#\/month(?:\/(\d{4}-\d{2}))?$/, tab: 'month', render: (m, q) => renderMonth(m, q) },
   { re: /^#\/overdue$/, tab: 'overdue', render: () => renderOverdue() },
   { re: /^#\/subs$/, tab: 'subs', render: () => renderSubscriptions() },
   { re: /^#\/subs\/new$/, tab: 'subs', render: () => renderEdit(null) },

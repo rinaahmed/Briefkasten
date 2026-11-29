@@ -2,7 +2,7 @@
 // Strategy: network first (so updates show up as soon as you're online),
 // falling back to the cache after a short timeout or when offline.
 
-const CACHE = 'briefkasten-v2';
+const CACHE = 'briefkasten-v3';
 const PRECACHE = [
   './',
   'index.html',
@@ -13,6 +13,9 @@ const PRECACHE = [
   'js/status.js',
   'js/model.js',
   'js/db.js',
+  'js/backup-core.js',
+  'js/backup.js',
+  'js/photos.js',
   'js/views/ui.js',
   'js/views/month.js',
   'js/views/overdue.js',

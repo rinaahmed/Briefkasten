@@ -1,0 +1,10 @@
+{
+  "name": "briefkasten",
+  "private": true,
+  "type": "module",
+  "description": "Letter-subscription tracker PWA. No runtime dependencies, no build step.",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve public -l 8080"
+  }
+}

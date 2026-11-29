@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1a18" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Track monthly letter subscriptions by issue month.">
+  <title>Briefkasten</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Briefkasten">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="title">Briefkasten</h1>
+    <div id="topbar-actions"></div>
+  </header>
+
+  <main id="view" tabindex="-1" aria-live="polite">
+    <p class="muted">Loading…</p>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="#/month" data-tab="month"><span class="ico" aria-hidden="true">📅</span><span>Month</span></a>
+    <a href="#/overdue" data-tab="overdue"><span class="ico" aria-hidden="true">⚠️</span><span>Overdue</span><b class="badge" id="overdue-badge" hidden></b></a>
+    <a href="#/subs" data-tab="subs"><span class="ico" aria-hidden="true">✉️</span><span>Letters</span></a>
+    <a href="#/settings" data-tab="settings"><span class="ico" aria-hidden="true">⚙️</span><span>Settings</span></a>
+  </nav>
+</body>
+</html>

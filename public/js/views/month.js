@@ -13,6 +13,25 @@ function extras(ed) {
   return parts.length ? `<div class="row-note">${parts.join(' · ')}</div>` : '';
 }
 
+/** Swipe left/right on the list to change month. */
+function enableSwipe(el, month, q) {
+  let x0 = null;
+  let y0 = null;
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return (x0 = null);
+    x0 = e.touches[0].clientX;
+    y0 = e.touches[0].clientY;
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 == null || document.querySelector('dialog[open]')) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    const dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return; // not a clear horizontal swipe
+    location.hash = `#/month/${addMonths(month, dx < 0 ? 1 : -1)}${q}`;
+  }, { passive: true });
+}
+
 export async function renderMonth(monthParam, query) {
   const today = todayInZone();
   const current = monthOf(today);
@@ -25,12 +44,12 @@ export async function renderMonth(monthParam, query) {
 
   const header = `
     <div class="month-nav">
-      <a class="icon-btn" href="#/month/${addMonths(month, -1)}${q}" aria-label="Previous month">‹</a>
+      <a class="nav-arrow prev" href="#/month/${addMonths(month, -1)}${q}" aria-label="Previous month">‹</a>
       <label class="month-title">
-        <span>${esc(monthLabel(month))}</span>
+        <span>${esc(monthLabel(month))}</span><span class="caret" aria-hidden="true">▾</span>
         <input type="month" value="${month}" aria-label="Choose month" id="month-input">
       </label>
-      <a class="icon-btn" href="#/month/${addMonths(month, 1)}${q}" aria-label="Next month">›</a>
+      <a class="nav-arrow next" href="#/month/${addMonths(month, 1)}${q}" aria-label="Next month">›</a>
     </div>
     <div class="segmented two" role="tablist" aria-label="Group letters by">
       <a role="tab" href="#/month/${month}" aria-selected="${!byArrival}"><span>By issue month</span></a>
@@ -77,7 +96,8 @@ export async function renderMonth(monthParam, query) {
       : emptyState('🗓️', 'Nothing this month', 'None of your subscriptions cover this month.');
   }
 
-  view().innerHTML = header + body;
+  view().innerHTML = `${header}<div class="month-body">${body}</div>`;
+  enableSwipe(view().querySelector('.month-body'), month, q);
 
   view().querySelector('.list')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-i]');
